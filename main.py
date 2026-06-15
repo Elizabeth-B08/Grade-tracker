@@ -21,7 +21,7 @@ def add_course():
         course_listbox.insert(tk.END, name)
         course_name_entry.delete(0, tk.END)
 
-class assignment:
+class Assignment:
     def __init__(self, name, mark, weight, due_date):
         self.name = name
         self.mark = mark
@@ -82,7 +82,7 @@ def refresh_assignments():
         text=f"Average: {avg}%"
     )
 
-class course:
+class Course:
     def __init__(self, name):
         self.name = name
         self.assignments = []
@@ -190,6 +190,8 @@ def sort_by_mark():
 
     average_label.config(
         text=f"Average: {avg}% | GPA: {gpa}"
+
+
     )
 
 def sort_by_due_date():
