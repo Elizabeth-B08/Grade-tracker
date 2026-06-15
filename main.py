@@ -21,7 +21,7 @@ def add_course():
         course_listbox.insert(tk.END, name)
         course_name_entry.delete(0, tk.END)
 
-
+class assignment:
     def __init__(self, name, mark, weight, due_date):
         self.name = name
         self.mark = mark
@@ -82,7 +82,7 @@ def refresh_assignments():
         text=f"Average: {avg}%"
     )
 
-
+class course:
     def __init__(self, name):
         self.name = name
         self.assignments = []
@@ -215,22 +215,38 @@ def delete_selected():
     course_selection = course_listbox.curselection()
     assignment_selection = assignment_listbox.curselection()
 
-    if not course_selection or not assignment_selection:
+    if not course_selection:
+        messagebox.showerror(
+            "Error",
+            "Select a course first."
+        )
+        return
+
+    if not assignment_selection:
+        messagebox.showerror(
+            "Error",
+            "Select an assignment to delete."
+        )
         return
 
     course = courses[course_selection[0]]
 
-    course.delete_assignment(
-        assignment_selection[0]
-    )
+    if messagebox.askyesno(
+        "Delete Assignment",
+        "Are you sure you want to delete this assignment?"
+    ):
+        course.delete_assignment(
+            assignment_selection[0]
+        )
 
-    avg = course.calculate_average()
-    gpa = Course.calculate_gpa(avg)
+        refresh_assignments()  # updates listbox
 
-    average_label.config(
-        text=f"Average: {avg}% | GPA: {gpa}"
-    )
+        avg = course.calculate_average()
+        gpa = Course.calculate_gpa(avg)
 
+        average_label.config(
+            text=f"Average: {avg}% | GPA: {gpa}"
+        )
 def edit_assignment():
     course_selection = course_listbox.curselection()
     assignment_selection = assignment_listbox.curselection()
