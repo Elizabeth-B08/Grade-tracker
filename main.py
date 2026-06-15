@@ -20,7 +20,12 @@ def add_course():
         course_listbox.insert(tk.END, name)
         course_name_entry.delete(0, tk.END)
 
-
+class assignment:
+    def __init__(self, name, mark, weight, due_date):
+        self.name = name
+        self.mark = mark
+        self.weight = weight
+        self.due_date = due_date
 def add_assignment():
     selection = course_listbox.curselection()
 
