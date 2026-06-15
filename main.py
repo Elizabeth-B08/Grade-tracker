@@ -172,6 +172,8 @@ def search_assignment():
                 f"{assignment.mark}%"
             )
 
+            refresh_assignments()
+
 def sort_by_mark():
     selection = course_listbox.curselection()
 
@@ -193,6 +195,8 @@ def sort_by_mark():
 
 
     )
+
+    refresh_assignments()
 
 def sort_by_due_date():
     selection = course_listbox.curselection()
@@ -346,7 +350,7 @@ def show_graph():
     )
 
 root = tk.Tk()
-root.title("Study Planner & Grade Tracker")
+root.title("Grade Tracker")
 root.geometry("800x600")
 
 
