@@ -6,6 +6,7 @@ from assignment import Assignment
 import json
 from datetime import datetime
 import matplotlib.pyplot as plt
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
 courses = []
 
@@ -20,7 +21,7 @@ def add_course():
         course_listbox.insert(tk.END, name)
         course_name_entry.delete(0, tk.END)
 
-class assignment:
+
     def __init__(self, name, mark, weight, due_date):
         self.name = name
         self.mark = mark
@@ -81,6 +82,52 @@ def refresh_assignments():
         text=f"Average: {avg}%"
     )
 
+
+    def __init__(self, name):
+        self.name = name
+        self.assignments = []
+
+    def add_assignment(self, assignment):
+        self.assignments.append(assignment)
+
+    def delete_assignment(self, index):
+        if 0 <= index < len(self.assignments):
+            self.assignments.pop(index)
+
+    def calculate_average(self):
+        if not self.assignments:
+            return 0
+
+        weighted_total = 0
+        total_weight = 0
+
+        for a in self.assignments:
+            weighted_total += a.mark * a.weight
+            total_weight += a.weight
+
+        return round(weighted_total / total_weight, 2)
+
+    def calculate_gpa(average):
+        if average >= 90:
+            return 4.0
+        elif average >= 85:
+            return 3.9
+        elif average >= 80:
+            return 3.7
+        elif average >= 77:
+            return 3.3
+        elif average >= 73:
+            return 3.0
+        elif average >= 70:
+            return 2.7
+        elif average >= 67:
+            return 2.3
+        elif average >= 63:
+            return 2.0
+        elif average >= 60:
+            return 1.7
+        else:
+            return 0.0
 def save_courses():
     data = {}
 
@@ -98,9 +145,11 @@ def save_courses():
     with open("grades.json", "w") as f:
         json.dump(data, f, indent=4)
 
-    messagebox.showinfo(
-        "Saved",
-        "Grades saved successfully."
+
+    status_label.config(
+        text="Grades saved successfully!"
+
+
     )
 
 def search_assignment():
@@ -137,7 +186,6 @@ def sort_by_mark():
     )
 
     avg = course.calculate_average()
-
     gpa = Course.calculate_gpa(avg)
 
     average_label.config(
@@ -157,7 +205,6 @@ def sort_by_due_date():
     )
 
     avg = course.calculate_average()
-
     gpa = Course.calculate_gpa(avg)
 
     average_label.config(
@@ -178,7 +225,6 @@ def delete_selected():
     )
 
     avg = course.calculate_average()
-
     gpa = Course.calculate_gpa(avg)
 
     average_label.config(
@@ -202,7 +248,6 @@ def edit_assignment():
         ].mark = new_mark
 
         avg = course.calculate_average()
-
         gpa = Course.calculate_gpa(avg)
 
         average_label.config(
@@ -225,7 +270,7 @@ def show_upcoming():
 
     today = datetime.now()
 
-    message = ""
+    text = ""
 
     for assignment in course.assignments:
 
@@ -237,19 +282,19 @@ def show_upcoming():
         days_left = (due - today).days
 
         if days_left <= 7:
-            message += (
+            text += (
                 f"{assignment.name}: "
                 f"{days_left} day(s)\n"
             )
 
-    if not message:
-        message = "No assignments due soon."
+    if not text:
+        text = "No assignments due soon."
 
-    messagebox.showinfo(
-        "Upcoming Assignments",
-        message
-    )
+    upcoming_label.config(text=text)
+
+
 def show_graph():
+
     selection = course_listbox.curselection()
 
     if not selection:
@@ -257,17 +302,30 @@ def show_graph():
 
     course = courses[selection[0]]
 
+    for widget in graph_frame.winfo_children():
+        widget.destroy()
+
     names = [a.name for a in course.assignments]
     marks = [a.mark for a in course.assignments]
 
-    plt.figure(figsize=(8,4))
-    plt.bar(names, marks)
+    fig, ax = plt.subplots(figsize=(6, 3))
 
-    plt.title(course.name)
-    plt.ylabel("Mark (%)")
-    plt.ylim(0,100)
+    ax.bar(names, marks)
 
-    plt.show()
+    ax.set_title(course.name)
+    ax.set_ylabel("Mark (%)")
+    ax.set_ylim(0, 100)
+
+    canvas = FigureCanvasTkAgg(
+        fig,
+        master=graph_frame
+    )
+
+    canvas.draw()
+    canvas.get_tk_widget().pack(
+        fill="both",
+        expand=True
+    )
 
 root = tk.Tk()
 root.title("Study Planner & Grade Tracker")
@@ -328,11 +386,24 @@ assignment_listbox.pack(
 
 average_label = tk.Label(
     root,
-    text="Average: 0%"
+    text="Average: 0% | GPA: 0.0"
 )
 
 average_label.pack()
 
+upcoming_label = tk.Label(
+    root,
+    text="Upcoming Assignments",
+    justify="left"
+)
+upcoming_label.pack()
+
+status_label = tk.Label(
+    root,
+    text="Ready",
+    fg="blue"
+)
+status_label.pack()
 
 course_listbox.bind(
     "<<ListboxSelect>>",
@@ -389,5 +460,8 @@ tk.Button(
     text="Show Graph",
     command=show_graph
 ).pack()
+
+graph_frame = tk.Frame(root)
+graph_frame.pack(fill="both", expand=True)
 
 root.mainloop()
