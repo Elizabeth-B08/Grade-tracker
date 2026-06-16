@@ -107,7 +107,7 @@ class Course:
 
         return round(weighted_total / total_weight, 2)
 
-    def calculate_gpa(average):
+    def calculate_gpa(average: int) -> float:
         if average >= 90:
             return 4.0
         elif average >= 85:
@@ -349,141 +349,466 @@ def show_graph():
         expand=True
     )
 
+
+def apply_theme(theme):
+    root.configure(bg=theme["bg"])
+
+    style.configure(
+        "TFrame",
+        background=theme["bg"]
+    )
+
+    style.configure(
+        "TLabel",
+        background=theme["bg"],
+        foreground=theme["fg"],
+        font=("Segoe UI", 10)
+    )
+
+    style.configure(
+        "TButton",
+        font=("Segoe UI", 10, "bold"),
+        padding=6
+    )
+
+    style.configure(
+        "Accent.TButton",
+        background=theme["accent"]
+    )
+
+    for widget in root.winfo_children():
+        try:
+            widget.configure(bg=theme["bg"])
+        except:
+            pass
+
 root = tk.Tk()
-root.title("Grade Tracker")
-root.geometry("800x600")
+
+root.title("Grade Tracker Pro")
+root.geometry("1000x700")
+root.minsize(900, 650)
+
+style = ttk.Style()
+
+DARK_THEME = {
+    "bg": "#1e1e2e",
+    "surface": "#313244",
+    "accent": "#89b4fa",
+    "text": "#ffffff",
+    "success": "#22c55e",
+    "warning": "#facc15",
+    "danger": "#ef4444"
+}
+
+LIGHT_THEME = {
+    "bg": "#f5f5f5",
+    "surface": "#ffffff",
+    "accent": "#2563eb",
+    "text": "#222222",
+    "success": "#16a34a",
+    "warning": "#ca8a04",
+    "danger": "#dc2626"
+}
+
+current_theme = DARK_THEME
+
+def toggle_theme():
+    global current_theme
+
+    if current_theme == DARK_THEME:
+        current_theme = LIGHT_THEME
+    else:
+        current_theme = DARK_THEME
+
+    apply_theme(current_theme)
+
+# -------------------------
+# WINDOW SETUP
+# -------------------------
+
+root.title("Grade Tracker Pro")
+root.geometry("1000x700")
+root.minsize(900, 650)
+
+style = ttk.Style()
+
+DARK_THEME = {
+    "bg": "#1e1e2e",
+    "surface": "#313244",
+    "accent": "#89b4fa",
+    "text": "#ffffff",
+    "success": "#22c55e",
+    "warning": "#facc15",
+    "danger": "#ef4444"
+}
+
+LIGHT_THEME = {
+    "bg": "#f5f5f5",
+    "surface": "#ffffff",
+    "accent": "#2563eb",
+    "text": "#222222",
+    "success": "#16a34a",
+    "warning": "#ca8a04",
+    "danger": "#dc2626"
+}
+
+current_theme = DARK_THEME
 
 
-# COURSE SECTION
+def apply_theme(theme):
+    root.configure(bg=theme["bg"])
 
-tk.Label(root, text="Course Name").pack()
+    style.theme_use("clam")
 
-course_name_entry = tk.Entry(root)
-course_name_entry.pack()
+    style.configure(
+        "TFrame",
+        background=theme["bg"]
+    )
 
-tk.Button(
+    style.configure(
+        "TLabelframe",
+        background=theme["bg"]
+    )
+
+    style.configure(
+        "TLabelframe.Label",
+        background=theme["bg"],
+        foreground=theme["text"],
+        font=("Segoe UI", 11, "bold")
+    )
+
+    style.configure(
+        "TLabel",
+        background=theme["bg"],
+        foreground=theme["text"],
+        font=("Segoe UI", 10)
+    )
+
+    style.configure(
+        "TButton",
+        font=("Segoe UI", 10, "bold"),
+        padding=6
+    )
+
+    style.configure(
+        "Treeview",
+        rowheight=25
+    )
+
+
+def toggle_theme():
+    global current_theme
+
+    if current_theme == DARK_THEME:
+        current_theme = LIGHT_THEME
+    else:
+        current_theme = DARK_THEME
+
+    apply_theme(current_theme)
+
+
+apply_theme(current_theme)
+
+root.option_add("*Font", ("Segoe UI", 10))
+
+# -------------------------
+# HEADER
+# -------------------------
+
+header = tk.Frame(
     root,
+    bg=current_theme["bg"]
+)
+header.pack(fill="x", pady=10)
+
+title = tk.Label(
+    header,
+    text="📚 Grade Tracker Pro",
+    font=("Segoe UI", 20, "bold"),
+    bg=current_theme["bg"],
+    fg=current_theme["accent"]
+)
+title.pack(side="left", padx=15)
+
+ttk.Button(
+    header,
+    text="Toggle Theme",
+    command=toggle_theme
+).pack(side="right", padx=15)
+
+# -------------------------
+# NOTEBOOK TABS
+# -------------------------
+
+notebook = ttk.Notebook(root)
+notebook.pack(fill="both", expand=True, padx=10, pady=10)
+
+courses_tab = ttk.Frame(notebook)
+assignments_tab = ttk.Frame(notebook)
+analytics_tab = ttk.Frame(notebook)
+
+notebook.add(courses_tab, text="Courses")
+notebook.add(assignments_tab, text="Assignments")
+notebook.add(analytics_tab, text="Analytics")
+
+# -------------------------
+# COURSE TAB
+# -------------------------
+
+course_frame = ttk.LabelFrame(
+    courses_tab,
+    text="Manage Courses"
+)
+course_frame.pack(
+    fill="x",
+    padx=10,
+    pady=10
+)
+
+ttk.Label(
+    course_frame,
+    text="Course Name"
+).grid(row=0, column=0, padx=5, pady=5)
+
+course_name_entry = ttk.Entry(
+    course_frame,
+    width=30
+)
+course_name_entry.grid(row=0, column=1, padx=5)
+
+ttk.Button(
+    course_frame,
     text="Add Course",
     command=add_course
-).pack()
+).grid(row=0, column=2, padx=5)
 
-course_listbox = tk.Listbox(root)
-course_listbox.pack(fill="x")
+course_listbox = tk.Listbox(
+    courses_tab,
+    font=("Segoe UI", 10),
+    height=10,
+    bg="#313244",
+    fg="white",
+    selectbackground="#89b4fa",
+    relief="flat"
+)
 
+course_listbox.pack(
+    fill="both",
+    expand=True,
+    padx=10,
+    pady=10
+)
 
-# ASSIGNMENT SECTION
+# -------------------------
+# ASSIGNMENT TAB
+# -------------------------
 
-tk.Label(root, text="Assignment").pack()
+assignment_frame = ttk.LabelFrame(
+    assignments_tab,
+    text="Assignment Details"
+)
 
-assignment_name_entry = tk.Entry(root)
-assignment_name_entry.pack()
+assignment_frame.pack(
+    fill="x",
+    padx=10,
+    pady=10
+)
 
-tk.Label(root, text="Mark").pack()
+ttk.Label(
+    assignment_frame,
+    text="Assignment"
+).grid(row=0, column=0, padx=5, pady=5)
 
-mark_entry = tk.Entry(root)
-mark_entry.pack()
+assignment_name_entry = ttk.Entry(
+    assignment_frame
+)
+assignment_name_entry.grid(row=0, column=1)
 
-tk.Label(root, text="Weight").pack()
+ttk.Label(
+    assignment_frame,
+    text="Mark"
+).grid(row=1, column=0)
 
-weight_entry = tk.Entry(root)
-weight_entry.pack()
+mark_entry = ttk.Entry(
+    assignment_frame
+)
+mark_entry.grid(row=1, column=1)
 
-tk.Label(root, text="Due Date (YYYY-MM-DD)").pack()
+ttk.Label(
+    assignment_frame,
+    text="Weight"
+).grid(row=2, column=0)
 
-due_date_entry = tk.Entry(root)
-due_date_entry.pack()
+weight_entry = ttk.Entry(
+    assignment_frame
+)
+weight_entry.grid(row=2, column=1)
 
-tk.Button(
-    root,
+ttk.Label(
+    assignment_frame,
+    text="Due Date"
+).grid(row=3, column=0)
+
+due_date_entry = ttk.Entry(
+    assignment_frame
+)
+due_date_entry.grid(row=3, column=1)
+
+ttk.Button(
+    assignment_frame,
     text="Add Assignment",
     command=add_assignment
-).pack()
+).grid(
+    row=4,
+    column=0,
+    columnspan=2,
+    pady=10
+)
 
+assignment_listbox = tk.Listbox(
+    assignments_tab,
+    bg="#313244",
+    fg="white",
+    selectbackground="#89b4fa",
+    relief="flat",
+    font=("Segoe UI", 10)
+)
 
-assignment_listbox = tk.Listbox(root)
 assignment_listbox.pack(
     fill="both",
-    expand=True
+    expand=True,
+    padx=10,
+    pady=10
 )
+
+button_frame = ttk.Frame(assignments_tab)
+button_frame.pack(fill="x", padx=10)
+
+ttk.Button(
+    button_frame,
+    text="Search",
+    command=search_assignment
+).pack(side="left", padx=3)
+
+ttk.Button(
+    button_frame,
+    text="Sort Marks",
+    command=sort_by_mark
+).pack(side="left", padx=3)
+
+ttk.Button(
+    button_frame,
+    text="Sort Due Date",
+    command=sort_by_due_date
+).pack(side="left", padx=3)
+
+ttk.Button(
+    button_frame,
+    text="Delete",
+    command=delete_selected
+).pack(side="left", padx=3)
+
+ttk.Button(
+    button_frame,
+    text="Update Mark",
+    command=edit_assignment
+).pack(side="left", padx=3)
+
+search_entry = ttk.Entry(
+    button_frame,
+    width=20
+)
+search_entry.pack(side="right")
+
+# -------------------------
+# ANALYTICS TAB
+# -------------------------
+
+stats_frame = ttk.Frame(analytics_tab)
+stats_frame.pack(fill="x", pady=10)
 
 average_label = tk.Label(
-    root,
-    text="Average: 0% | GPA: 0.0"
+    stats_frame,
+    text="Average: 0% | GPA: 0.0",
+    bg="#313244",
+    fg="white",
+    font=("Segoe UI", 12, "bold"),
+    padx=15,
+    pady=10
 )
 
-average_label.pack()
+average_label.pack(
+    fill="x",
+    padx=10,
+    pady=5
+)
 
 upcoming_label = tk.Label(
-    root,
+    stats_frame,
     text="Upcoming Assignments",
-    justify="left"
+    bg="#313244",
+    fg="white",
+    justify="left",
+    anchor="w",
+    padx=15,
+    pady=10
 )
-upcoming_label.pack()
+
+upcoming_label.pack(
+    fill="x",
+    padx=10,
+    pady=5
+)
 
 status_label = tk.Label(
-    root,
+    analytics_tab,
     text="Ready",
-    fg="blue"
+    font=("Segoe UI", 10, "bold"),
+    fg="#22c55e"
 )
-status_label.pack()
+
+status_label.pack(pady=5)
+
+analytics_buttons = ttk.Frame(analytics_tab)
+analytics_buttons.pack(fill="x", pady=10)
+
+ttk.Button(
+    analytics_buttons,
+    text="Save Grades",
+    command=save_courses
+).pack(side="left", padx=5)
+
+ttk.Button(
+    analytics_buttons,
+    text="Upcoming",
+    command=show_upcoming
+).pack(side="left", padx=5)
+
+ttk.Button(
+    analytics_buttons,
+    text="Show Graph",
+    command=show_graph
+).pack(side="left", padx=5)
+
+graph_frame = ttk.Frame(
+    analytics_tab
+)
+
+graph_frame.pack(
+    fill="both",
+    expand=True,
+    padx=10,
+    pady=10
+)
+
+# -------------------------
+# EVENTS
+# -------------------------
 
 course_listbox.bind(
     "<<ListboxSelect>>",
     lambda e: refresh_assignments()
 )
 
-tk.Button(
-    root,
-    text="Save Grades",
-    command=save_courses
-).pack()
-
-search_entry = tk.Entry(root)
-search_entry.pack()
-
-tk.Button(
-    root,
-    text="Search Assignment",
-    command=search_assignment
-).pack()
-
-tk.Button(
-    root,
-    text="Sort By Mark",
-    command=sort_by_mark
-).pack()
-
-tk.Button(
-    root,
-    text="Sort By Due Date",
-    command=sort_by_due_date
-).pack()
-
-tk.Button(
-    root,
-    text="Delete Assignment",
-    command=delete_selected
-).pack()
-
-tk.Button(
-    root,
-    text="Update Mark",
-    command=edit_assignment
-).pack()
-
-tk.Button(
-    root,
-    text="Upcoming Assignments",
-    command=show_upcoming
-).pack()
-
-tk.Button(
-    root,
-    text="Show Graph",
-    command=show_graph
-).pack()
-
-graph_frame = tk.Frame(root)
-graph_frame.pack(fill="both", expand=True)
-
 root.mainloop()
+
